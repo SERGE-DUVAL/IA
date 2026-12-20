@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mémo, l'assistant vocal étudiant</title>
+  <meta name="description" content="Pose une question à voix haute, calcule ta moyenne pondérée et apprends de nouvelles réponses à Mémo.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__id">
+      <h1>Mémo</h1>
+      <p>L'assistant vocal qui répond à tes questions, calcule ta moyenne et retient ce que tu lui apprends.</p>
+    </div>
+    <p class="status" id="status" role="status">Connexion au serveur…</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-talk" aria-controls="panel-talk" aria-selected="true">Conversation</button>
+    <button role="tab" id="tab-grades" aria-controls="panel-grades" aria-selected="false">Moyenne</button>
+  </div>
+
+  <main class="desk">
+    <section class="sheet sheet--talk" id="panel-talk" role="tabpanel" aria-labelledby="tab-talk">
+      <h2>Conversation</h2>
+
+      <div class="ruled">
+        <div class="empty" id="empty">
+          <p>Pose une question à voix haute ou par écrit. Tu peux essayer :</p>
+          <ul class="suggestions" id="suggestions"></ul>
+        </div>
+        <ol class="log" id="log" aria-live="polite" aria-label="Échanges avec Mémo"></ol>
+      </div>
+
+      <form class="ask" id="ask" autocomplete="off">
+        <button type="button" class="mic" id="mic" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.08A7 7 0 0 0 19 11Z"/></svg>
+          <span id="mic-label">Parler</span>
+        </button>
+        <label class="visually-hidden" for="question">Ta question</label>
+        <input id="question" name="question" type="text" maxlength="300" placeholder="Ou écris ta question ici" required>
+        <button type="submit" class="send">Envoyer</button>
+      </form>
+      <p class="hint" id="voice-hint" hidden></p>
+
+      <div class="talk-options">
+        <label class="check"><input type="checkbox" id="speak" checked> Lire les réponses à voix haute</label>
+        <details class="learned" id="learned">
+          <summary>Ce que tu m'as appris (<span id="learned-count">0</span>)</summary>
+          <p class="learned__note">Ces réponses restent dans ce navigateur. Elles passent avant ma mémoire d'origine.</p>
+          <ul id="learned-list"></ul>
+          <button type="button" class="link" id="export-learned" hidden>Télécharger mes réponses (JSON)</button>
+        </details>
+      </div>
+    </section>
+
+    <section class="sheet sheet--grades" id="panel-grades" role="tabpanel" aria-labelledby="tab-grades">
+      <h2>Calcul de moyenne</h2>
+      <p class="sheet__intro">Saisis tes notes sur 20 avec leur coefficient ou leur nombre de crédits.</p>
+
+      <table class="grades">
+        <thead>
+          <tr>
+            <th scope="col">Matière</th>
+            <th scope="col">Note</th>
+            <th scope="col">Coef.</th>
+            <th scope="col"><span class="visually-hidden">Supprimer</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <button type="button" class="add" id="add-row">Ajouter une matière</button>
+
+      <div class="verdict" id="verdict" aria-live="polite">
+        <div class="mark" id="mark">
+          <svg viewBox="0 0 220 120" aria-hidden="true">
+            <path pathLength="100" d="M112 9C58 6 12 30 10 62c-2 30 44 50 102 49 56-1 100-20 99-51C210 30 170 8 104 12"/>
+          </svg>
+          <span class="mark__value" id="average">–</span>
+        </div>
+        <div class="verdict__text">
+          <p class="verdict__mention" id="mention">En attente de tes notes</p>
+          <p class="verdict__detail" id="detail">Remplis au moins une note et son coefficient.</p>
+        </div>
+      </div>
+      <p class="error" id="grades-error" role="alert" hidden></p>
+
+      <fieldset class="target">
+        <legend>Quelle note me faut-il ?</legend>
+        <p>
+          <label for="target-average">Je vise</label>
+          <input id="target-average" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="10">
+          <label for="target-coef">de moyenne, et il me reste un coefficient de</label>
+          <input id="target-coef" type="number" inputmode="decimal" min="0" step="0.5" placeholder="3">
+        </p>
+        <p class="target__answer" id="target-answer"></p>
+      </fieldset>
+
+      <button type="button" class="link" id="download">Télécharger le relevé</button>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>Recherche par le sens et rédaction des réponses par l'API Cohere. Dictée et lecture vocale par le navigateur.</p>
+    <p><a href="https://github.com/SERGE-DUVAL/IA">Code source sur GitHub</a></p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

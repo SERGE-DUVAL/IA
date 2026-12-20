@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Outils
+.idea/
+.vscode/
+.vercel/
+.DS_Store
